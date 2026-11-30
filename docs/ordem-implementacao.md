@@ -243,10 +243,12 @@ Consulte: [docs/empresas-licitacoes.md](empresas-licitacoes.md)
 | `/api/{ente}/empresas-licitacoes/{id}/produtos`             | POST   | Incluir item (produto + quant, preço, marca) |
 | `/api/{ente}/empresas-licitacoes/{id}/produtos/{itemId}`    | PUT    | Alterar item                               |
 | `/api/{ente}/empresas-licitacoes/{id}/produtos/{itemId}`    | DELETE | Remover item do contrato                   |
-| `/api/{ente}/empresas-licitacoes/{id}/produtos/preview`     | POST   | Preview da importação CSV (sem salvar)     |
-| `/api/{ente}/empresas-licitacoes/{id}/produtos/importar`    | POST   | Confirmar e importar produtos via CSV      |
+| `/api/{ente}/empresas-licitacoes/{id}/produtos/modelo`      | GET    | Planilha modelo (.xlsx)                    |
+| `/api/{ente}/empresas-licitacoes/{id}/produtos/preview`     | POST   | Lê a planilha (xlsx/xls/ods/csv), sem salvar |
+| `/api/{ente}/empresas-licitacoes/{id}/produtos/importar`    | POST   | Confirma e grava os itens conferidos       |
 
-> **Sobre o CSV:** O fluxo é sempre preview → importar. Nunca chame `/importar` sem antes apresentar o resultado do `/preview` ao usuário.
+> **Sobre a planilha:** o fluxo é sempre preview → importar. Nunca chame `/importar` sem antes apresentar o resultado do `/preview` ao usuário
+> (erros, avisos e o resumo contra o valor do contrato).
 
 Consulte: [docs/licitacoes-produtos.md](licitacoes-produtos.md)
 

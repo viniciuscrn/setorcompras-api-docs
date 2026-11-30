@@ -34,7 +34,7 @@ Cada instituição (prefeitura, câmara...) tem banco próprio e é identificada
 
 - Parâmetros: `?per_page=` (1–100), `?page=`, `?q=` (busca) — mais os filtros de cada recurso.
 - Selects com cadastros pequenos: `?per_page=100`.
-- **Não paginadas:** itens do contrato, itens da solicitação, aditivos de um item, `totais-diretos`, preview do CSV.
+- **Não paginadas:** itens do contrato, itens da solicitação, aditivos de um item, `totais-diretos`, preview da planilha.
 - **Front:** ler `meta.total`, `meta.last_page`, `meta.current_page`; trocar a busca local por `?q=`.
 
 ### 1.3 Respostas de gravação e exclusão
@@ -175,7 +175,9 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 | `produto.quant`, `produto.preco`... | `quant_original`, `preco_original`, `marca`, `numero_item` no próprio item |
 
 - A listagem traz também `saldo` (resumo do contrato) ao lado de `data`.
-- **CSV:** o preview devolve as linhas em **`data`** (antes `dados`) e aponta produto repetido no arquivo ou já no contrato.
+- **Planilha de itens:** aceita `.xlsx`, `.xls`, `.ods` e `.csv` (antes só CSV), com cabeçalho flexível; o preview devolve as linhas em **`data`**
+  (antes `dados`), `erros` e `avisos` por linha, `resumo` contra o valor do contrato e `colunas` reconhecidas. Modelo em `GET .../produtos/modelo`.
+  Ver [licitacoes-produtos.md](licitacoes-produtos.md).
   A importação reaproveita produtos do catálogo e é tudo ou nada.
 
 ### Aditivos — [aditivos.md](aditivos.md)

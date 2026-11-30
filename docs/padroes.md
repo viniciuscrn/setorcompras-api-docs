@@ -26,7 +26,7 @@ Cada página documenta seus filtros próprios (ex.: `?ano=`, `?empresa_id=`). Os
 Para preencher selects com cadastros pequenos (modalidades, naturezas, secretarias), use `?per_page=100`.
 
 **Não paginadas** (listas filhas ou relatórios): itens do contrato, itens da solicitação, aditivos de um item,
-`totais-diretos` e o preview do CSV.
+`totais-diretos` e o preview da planilha.
 
 ## Gravações
 

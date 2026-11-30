@@ -19,7 +19,7 @@ Uma ação sem permissão responde `403` com `"message": "Seu perfil não tem pe
 | `instituicao` | `/instituicao` (o `GET /instituicao/logo` é público) |
 | `estrutura` | `/secretarias`, `/orgaos`, `/responsaveis` |
 | `catalogo` | `/empresas`, `/produtos`, `/modalidades`, `/naturezas` |
-| `licitacoes` | `/licitacoes`, `/empresas-licitacoes` (incl. itens — criar, alterar, remover — preview e importação CSV), `/aditivos` |
+| `licitacoes` | `/licitacoes`, `/empresas-licitacoes` (incl. itens — criar, alterar, remover — modelo, preview e importação da planilha), `/aditivos` |
 | `solicitacoes` | `/solicitacoes` e `/solicitacoes/{id}/produtos` |
 | `relatorios` | `/solicitacoes/totais-diretos` (só `ver`) |
 

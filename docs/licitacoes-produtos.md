@@ -13,7 +13,8 @@ O mesmo produto não se repete no mesmo contrato.
 | POST | `/produtos` | Inclui um item (`201`) |
 | PUT/PATCH | `/produtos/{item}` | Altera quantidade, preço, marca, nº |
 | DELETE | `/produtos/{item}` | Remove; `409` se já tiver solicitações ou aditivos |
-| POST | `/produtos/preview` | Confere um CSV, sem gravar |
+| GET | `/produtos/modelo` | Baixa a planilha modelo (`.xlsx`) |
+| POST | `/produtos/preview` | Lê a planilha dos itens vencidos e confere cada linha, sem gravar |
 | POST | `/produtos/importar` | Grava os itens conferidos (tudo ou nada) |
 
 Item de outro contrato na URL → `404`.
@@ -59,35 +60,101 @@ Produto já no contrato → `422` em `produto_id`. A resposta traz o item no for
 Body: `quant`, `preco` (obrigatórios), `marca`, `numero_item`. O produto não muda (remova e inclua outro).
 A quantidade não pode deixar o item abaixo do que já foi utilizado (`422`).
 
-## Importação via CSV
+## Importação da planilha dos itens vencidos
 
-Fluxo sempre **preview → importar**.
+Fluxo da tela do contrato: **baixar modelo (opcional) → enviar planilha (preview) → revisar → importar**.
+Nunca chame `/importar` sem mostrar o resultado do preview ao usuário.
 
-**Preview** — `multipart/form-data` com `arquivo` (`.csv`, máx. 2 MB), separador vírgula, primeira linha com o cabeçalho:
+### GET /produtos/modelo
 
-```
-descricao,unidade,quant,preco,marca,numero_item
-Papel A4,CX,10,25.00,Chamex,1
-Caneta azul,UN,100,2.00,,2
-```
+Baixa `itens-contrato-{id}.xlsx` com o cabeçalho e uma linha de exemplo:
+
+| Item | Descrição | Unidade | Quantidade | Preço unitário | Marca | Valor total |
+|------|-----------|---------|------------|----------------|-------|-------------|
+| 1 | Papel A4 75g, resma com 500 folhas | RESMA | 100 | 27,90 | Chamex | =D2*E2 |
+
+Não é obrigatório usar o modelo: a planilha exportada pelo sistema de licitação costuma funcionar como está.
+
+### POST /produtos/preview
+
+`multipart/form-data` com `arquivo`: **`.xlsx`, `.xls` (Excel 97-2003), `.ods` ou `.csv`**, até 5 MB. Lê só a **primeira aba**.
+
+**Cabeçalho:** procurado nas 20 primeiras linhas (pode haver título, número do pregão etc. acima da tabela).
+Precisa ter pelo menos descrição e quantidade. Os nomes são comparados sem acento, maiúsculas, pontuação e texto entre parênteses:
+
+| Campo | Nomes aceitos na planilha | Obrigatório |
+|-------|---------------------------|-------------|
+| `numero_item` | Item, Nº, Nº do item, Número do item, Seq | Não |
+| `descricao` | Descrição, Descrição do item/produto, Produto, Especificação, Discriminação, Objeto, Material, Serviço | Sim |
+| `unidade` | Unidade, Und, Un, Unid, Unidade de medida, U.M., Medida | Sim |
+| `quant` | Quantidade, Quant, Qtd, Qtde, Qt | Sim |
+| `preco` | Preço unitário, Valor unitário, Vl. unit., Unitário, P. unit. | Sim |
+| `marca` | Marca, Fabricante, Marca/Modelo, Modelo | Não |
+| `valor_total` | Valor total, Preço total, Vl. total, Total, Subtotal | Não — só para conferência |
+
+Colunas com outros nomes são ignoradas (listadas em `colunas_ignoradas`). Linhas vazias e a linha de total no fim
+("Total geral", sem quantidade nem preço) são puladas.
+
+**Valores:** células numéricas do Excel são lidas como número; texto aceita `1.234,56`, `R$ 10,50` e `1234.56`.
+Fórmulas valem pelo resultado. CSV: separador `;` ou `,` (detectado) e acentos em UTF-8 ou Latin-1 (Excel brasileiro).
+
+**`200`:**
 
 ```json
 {
+  "data": [
+    {
+      "linha": 5, "numero_item": 1, "descricao": "Papel A4 75g resma", "unidade": "RESMA",
+      "quant": 20, "preco": 27.5, "marca": "Chamex", "valor_total": 550,
+      "erros": [], "avisos": []
+    },
+    {
+      "linha": 6, "numero_item": 1, "descricao": "Caneta azul", "unidade": "UN",
+      "quant": 100, "preco": 1.5, "marca": "Bic", "valor_total": 150,
+      "erros": ["Número do item repetido na planilha (linha 5)."],
+      "avisos": ["Quantidade × preço (R$ 150,00) diferente do valor total da planilha (R$ 160,00)."]
+    }
+  ],
   "total": 2,
   "tem_erro": true,
-  "data": [
-    { "linha": 1, "descricao": "Papel A4", "unidade": "CX", "quant": 10, "preco": 25, "marca": "Chamex", "numero_item": 1, "erros": [] },
-    { "linha": 2, "descricao": "papel a4", "unidade": "cx", "quant": 3, "preco": 1, "marca": null, "numero_item": null, "erros": ["Produto repetido no arquivo (linha 1)."] }
-  ]
+  "resumo": {
+    "valor_contrato": 1000,
+    "valor_itens": 550,
+    "diferenca": 450,
+    "aviso": "A soma dos itens (R$ 550,00) é menor que o valor do contrato (R$ 1.000,00): faltam R$ 450,00."
+  },
+  "colunas": { "numero_item": "Nº", "descricao": "Especificação", "unidade": "Und.", "quant": "Qtde",
+               "preco": "Valor Unitário (R$)", "marca": "Marca/Modelo", "valor_total": "Valor Total (R$)" },
+  "colunas_ignoradas": ["Observação"]
 }
 ```
 
-Erros por linha: campos inválidos, `"Produto repetido no arquivo (linha N)."`, `"Produto já está neste contrato."`.
+- `linha`: número da linha **na planilha** (como o usuário vê no Excel).
+- `valor_total` do item: quantidade × preço calculado pela API.
+- **`erros`** (a linha não pode ser importada): campo inválido ou vazio, `"Produto repetido na planilha (linha N)."`,
+  `"Produto já está neste contrato."`, `"Número do item repetido na planilha (linha N)."`, `"O item nº N já existe neste contrato."`.
+- **`avisos`** (não impedem): quantidade × preço diferente da coluna de valor total da planilha.
+- **`resumo`**: itens já gravados + linhas sem erro, contra o valor do contrato. `aviso` é `null` quando a soma bate
+  (tolerância de R$ 0,01); senão diz quanto falta ou quanto passa. **Não bloqueia** a importação.
+- `colunas`: qual coluna da planilha virou cada campo — mostre ao usuário para ele conferir.
 
-**Importar** — JSON com as linhas aprovadas:
+**`422`** em `arquivo`: formato não aceito ("Envie uma planilha .xlsx, .xls, .ods ou .csv."), arquivo ilegível
+("Não foi possível ler a planilha…"), cabeçalho não encontrado ("Não encontrei o cabeçalho da planilha…"),
+nenhum item abaixo do cabeçalho.
+
+Sugestão de tela: tabela com as linhas, erros em vermelho e avisos em amarelo; o resumo de valor no topo; botão
+"Importar N itens" habilitado só para as linhas sem erro (ou peça para corrigir a planilha e reenviar).
+
+### POST /produtos/importar
+
+JSON com as linhas aprovadas (pode mandar as linhas do preview como vieram — campos extras são ignorados):
 
 ```json
 { "produtos": [ { "descricao": "Papel A4", "unidade": "CX", "quant": 10, "preco": 25, "marca": "Chamex", "numero_item": 1 } ] }
 ```
 
-Cada produto é reaproveitado do catálogo (ou criado). Se algum já estiver no contrato, nada é gravado (`422` em `produtos.{i}.descricao`).
+Até 1000 itens. Cada produto é reaproveitado do catálogo (ou criado). Tudo ou nada: se algum já estiver no contrato,
+nada é gravado (`422` em `produtos.{i}.descricao`).
+
+**`201`:** `{ data: [itens com saldo], message: "N item(ns) importado(s) para o contrato com sucesso.", resumo: { ... } }` —
+o `resumo` já considera os itens gravados.
