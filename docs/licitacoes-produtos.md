@@ -12,7 +12,7 @@ O mesmo produto não se repete no mesmo contrato.
 | GET | `/produtos` | Itens com saldo + resumo do contrato |
 | POST | `/produtos` | Inclui um item (`201`) |
 | PUT/PATCH | `/produtos/{item}` | Altera quantidade, preço, marca, nº |
-| DELETE | `/produtos/{item}` | Remove; `409` se já tiver solicitações ou aditivos |
+| DELETE | `/produtos/{item}` | Remove; `409` se tiver solicitações ativas ou aditivos. Solicitações já excluídas são apagadas de vez junto |
 | GET | `/produtos/modelo` | Baixa a planilha modelo (`.xlsx`) |
 | POST | `/produtos/preview` | Lê a planilha dos itens vencidos e confere cada linha, sem gravar |
 | POST | `/produtos/importar` | Grava os itens conferidos (tudo ou nada) |

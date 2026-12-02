@@ -13,7 +13,7 @@ O produto é só o **catálogo**: descrição e unidade. Quantidade, preço, mar
 | GET | `/produtos/{id}` | Detalhe |
 | POST | `/produtos` | Cria — ou devolve o existente (ver abaixo) |
 | PUT/PATCH | `/produtos/{id}` | Atualiza |
-| DELETE | `/produtos/{id}` | Remove; `409` se estiver em algum contrato ou solicitação |
+| DELETE | `/produtos/{id}` | Remove; `409` se estiver em contrato ou solicitação ativos. Os já excluídos são apagados de vez junto |
 
 ## Body
 

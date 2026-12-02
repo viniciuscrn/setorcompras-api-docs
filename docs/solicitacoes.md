@@ -68,6 +68,9 @@ remova os itens antes.
 
 Exclusão lógica. `{ "message": "Solicitação removida com sucesso." }`
 
+A solicitação excluída deixa de prender empresa, natureza, responsável, produto, usuário e item do contrato: se um deles
+for excluído depois, ela é apagada de vez junto (ver `padroes.md`).
+
 ---
 
 ## GET /solicitacoes/totais-diretos?ano={ano}

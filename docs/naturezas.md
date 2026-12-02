@@ -14,7 +14,7 @@ o item que faria o total do ano naquela natureza passar do limite.
 | GET | `/naturezas/{id}` | Detalhe |
 | POST | `/naturezas` | Cria (`201`) |
 | PUT/PATCH | `/naturezas/{id}` | Atualiza |
-| DELETE | `/naturezas/{id}` | Remove; `409` se já foi usada — nesse caso desative (`ativo: false`) |
+| DELETE | `/naturezas/{id}` | Remove; `409` se usada por solicitação ativa — nesse caso desative (`ativo: false`). Solicitações já excluídas não impedem: são apagadas de vez junto |
 
 ## Body
 

@@ -183,7 +183,7 @@ Limite anual de compra direta por objeto/natureza. Necessárias antes da primeir
 | `/api/{ente}/naturezas`      | POST      | Criar             |
 | `/api/{ente}/naturezas/{id}` | GET       | Detalhe           |
 | `/api/{ente}/naturezas/{id}` | PUT/PATCH | Atualizar         |
-| `/api/{ente}/naturezas/{id}` | DELETE    | Excluir (`409` se usada — desative) |
+| `/api/{ente}/naturezas/{id}` | DELETE    | Excluir (`409` se usada por solicitação ativa — desative) |
 
 Consulte: [docs/naturezas.md](naturezas.md)
 

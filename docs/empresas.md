@@ -12,7 +12,7 @@ Base URL: `/api/{ente}/empresas` — permissão `catalogo` ([permissoes.md](perm
 | GET | `/empresas/{id}` | Detalhe |
 | POST | `/empresas` | Cria (`201`) |
 | PUT/PATCH | `/empresas/{id}` | Atualiza |
-| DELETE | `/empresas/{id}` | Remove; `409` se tiver contratos ou solicitações |
+| DELETE | `/empresas/{id}` | Remove; `409` se tiver contratos ou solicitações ativos. Os já excluídos não impedem: são apagados de vez junto |
 
 ## Body (POST / PUT)
 

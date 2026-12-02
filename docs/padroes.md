@@ -60,6 +60,10 @@ Sempre `{ "message": "..." }` em português; validação traz também `errors` p
 | `404` | rota inexistente / instituição inexistente ou inativa | `Rota não encontrada.` / texto |
 | `405` | método não aceito na rota | `Método não permitido para esta rota.` |
 | `409` | exclusão de registro em uso ou que viola regra de integridade | texto da regra |
+
+> **Excluídos não prendem cadastros.** Solicitações, contratos e licitações excluídos (soft delete) não impedem excluir
+> empresa, natureza, responsável, produto, modalidade, usuário ou item do contrato: ao excluir o cadastro, os registros
+> já excluídos que apontam para ele são **apagados de vez** (com itens e aditivos). Só registro ativo dá `409` — e aí nada é apagado.
 | `422` | validação ou regra de negócio | primeira mensagem + `errors` |
 | `429` | muitas tentativas (login) | `Muitas tentativas. Aguarde um pouco e tente novamente.` |
 | `500` | erro inesperado (sem detalhes em produção) | `Erro interno. Tente novamente ou contate o suporte.` |

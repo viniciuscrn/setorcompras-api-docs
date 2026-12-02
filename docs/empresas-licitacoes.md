@@ -13,7 +13,7 @@ A mesma empresa pode ter vários contratos (inclusive na mesma licitação, ex.:
 | GET | `/empresas-licitacoes/{id}` | Detalhe com saldo e itens |
 | POST | `/empresas-licitacoes` | Cria (`201`) |
 | PUT/PATCH | `/empresas-licitacoes/{id}` | Atualiza |
-| DELETE | `/empresas-licitacoes/{id}` | Exclusão lógica; `409` se já tiver solicitações |
+| DELETE | `/empresas-licitacoes/{id}` | Exclusão lógica; `409` se tiver solicitações ativas (as excluídas não impedem) |
 
 ## Body
 

@@ -121,7 +121,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 ### Empresas — [empresas.md](empresas.md)
 - **`limite_compra_direta` saiu** (o limite agora é por natureza de despesa — ver abaixo).
 - `cpfcnpj` validado e **único**; novo campo de leitura `tipo_pessoa` (`fisica`/`juridica`).
-- Excluir empresa com contratos ou solicitações → `409`.
+- Excluir empresa com contratos ou solicitações ativos → `409` (os já excluídos não impedem).
 
 ### Produtos (catálogo) — [produtos.md](produtos.md)
 - **Produto agora é só catálogo:** `descricao` e `unidade`. **`quant`, `preco`, `marca` e `numero_item` saíram** — foram para o item do contrato.
@@ -162,7 +162,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 ### Itens do contrato — [licitacoes-produtos.md](licitacoes-produtos.md)
 - **Incluir item** passou a receber os dados do contrato: `produto_id` **ou** `descricao` + `unidade`, mais `quant`, `preco`, `marca`, `numero_item`.
 - **Novo:** `PUT/PATCH .../produtos/{item}` para alterar quantidade, preço, marca e nº.
-- Remover item com solicitações ou aditivos → `409`. Item de outro contrato na URL → `404` (antes `403`).
+- Remover item com solicitações ativas ou aditivos → `409`. Item de outro contrato na URL → `404` (antes `403`).
 - **Campos de saldo mudaram:**
 
 | Antes | Agora |
