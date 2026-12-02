@@ -41,7 +41,7 @@ Lista paginada (ordem alfabética) com o órgão. `?q=` busca em nome e cargo. O
 
 ## GET /responsaveis/{id}
 
-Retorna um responsável com seu órgão vinculado.
+Retorna um responsável com o órgão e a secretaria do órgão. `404` se não existir.
 
 **Resposta de sucesso `200`:**
 
@@ -52,10 +52,18 @@ Retorna um responsável com seu órgão vinculado.
     "nome": "João Silva",
     "cargo": "Diretor",
     "orgao_id": 1,
-    "orgao": { ... }
+    "orgao": {
+      "id": 1,
+      "nome": "UBS Central",
+      "endereco": "Rua Exemplo, 100",
+      "secretaria_id": 1,
+      "secretaria": { "id": 1, "nome": "Secretaria Municipal de Saúde", ... }
+    }
   }
 }
 ```
+
+> Na criação e na alteração, `orgao` vem sem `secretaria`.
 
 ---
 
@@ -92,7 +100,7 @@ Cria um novo responsável.
 
 ## PUT/PATCH /responsaveis/{id}
 
-Atualiza um responsável existente.
+Atualiza um responsável existente. Envie todos os campos, também no `PATCH` (sem eles, `422`).
 
 **Body (JSON):**
 
@@ -117,7 +125,7 @@ Atualiza um responsável existente.
 
 Remove um responsável.
 
-> Registro em uso por outros cadastros não é excluído: a API responde `409` com `message`.
+> Com solicitação **ativa** a API responde `409` com `message`. Solicitações já excluídas não impedem: são apagadas de vez junto.
 
 **Resposta de sucesso `200`:**
 
