@@ -108,7 +108,7 @@ Base URL: `/api/{ente}/solicitacoes/{id}/produtos`. Item de outra solicitação 
   "data": [
     {
       "id": 1, "solicitacao_id": 1, "produto_id": 3, "licitacao_produto_id": 1,
-      "quant": 3, "preco_unitario": 27,
+      "quant": 3, "preco_unitario": 27, "marca": "Chamex",
       "produto": { ... }, "item_do_contrato": { ... },
       "valor_total": 81.0
     }
@@ -127,6 +127,7 @@ Base URL: `/api/{ente}/solicitacoes/{id}/produtos`. Item de outra solicitação 
 | `quant` | number | Sim | > 0 e ≤ `quant_disponivel` do item (na edição, a quantidade do próprio item não conta) |
 
 O `produto_id` vem do item do contrato e o `preco_unitario` é o **preço atual** do item — qualquer valor enviado é ignorado.
+A `marca` é copiada do item do contrato.
 
 **Solicitação direta:**
 
@@ -135,15 +136,76 @@ O `produto_id` vem do item do contrato e o `preco_unitario` é o **preço atual*
 | `produto_id` | integer | Sim | produto do catálogo |
 | `quant` | number | Sim | > 0 |
 | `preco_unitario` | number | Sim | ≥ 0 |
+| `marca` | string | Não | até 191 caracteres; vazio limpa; ausente no `PUT` mantém a atual |
 
 O total do ano na natureza (todas as empresas), somado a este item, não pode passar do `limite_anual` (`422` em `quant`,
 com o valor ainda disponível na mensagem).
+
+**Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
+quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado
+precisa de justificativa. **Não bloqueia**: o item é gravado; o front só mostra o aviso.
+
+```json
+{
+  "data": { "id": 7, "produto_id": 3, "quant": 2, "preco_unitario": 30, "marca": null, ... },
+  "message": "Item adicionado à solicitação com sucesso.",
+  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica."
+}
+```
 
 O preço fica gravado no item: aditivos posteriores não mudam itens já lançados.
 
 ## DELETE
 
 `{ "message": "Item removido da solicitação com sucesso." }`
+
+---
+
+# Apoio à compra direta
+
+Permissão `solicitacoes` (ver). Solicitações excluídas não contam.
+
+## GET /empresas/{empresa}/produtos-diretos?q=&per_page=
+
+O que já se comprou **diretamente** dessa empresa — para o front sugerir preço e marca ao incluir um item.
+Paginado (`{ data, links, meta }`), da compra mais recente para a mais antiga; `?q=` busca na descrição do produto.
+
+```json
+{
+  "data": [
+    {
+      "produto": { "id": 3, "descricao": "Papel A4", "unidade": "UN" },
+      "compras": 2,
+      "quant_total": 15,
+      "ultima_compra": { "data": "2026-04-10", "preco_unitario": 27.9, "marca": "Report", "solicitacao_id": 12, "guia": "1JX26" }
+    }
+  ],
+  "links": { ... }, "meta": { ... }
+}
+```
+
+## GET /produtos/{produto}/contratos-vigentes?data=Y-m-d
+
+Itens de contratos **vigentes na data** (padrão: hoje) com saldo para o produto, do menor preço para o maior, mais o
+mesmo `aviso` devolvido na gravação do item. Use a data da solicitação. Item sem saldo não aparece.
+
+```json
+{
+  "data": [
+    {
+      "contrato_id": 1, "numerocontrato": "CT-001/2026",
+      "empresa": { "id": 4, "razaosocial": "Papelaria Ltda" },
+      "licitacao": { "id": 2, "numero": "001/2026" },
+      "item_id": 9, "numero_item": 1, "marca": "Chamex",
+      "preco_atual": 26.5, "quant_disponivel": 10
+    }
+  ],
+  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica."
+}
+```
+
+Sugestão de tela: ao escolher a empresa, carregar `produtos-diretos` para oferecer os produtos já comprados com o último
+preço; ao escolher o produto, consultar `contratos-vigentes` e mostrar o aviso antes de gravar.
 
 ---
 
