@@ -127,6 +127,7 @@ Atualiza um órgão existente.
 Remove um órgão.
 
 > Registro em uso por outros cadastros não é excluído: a API responde `409` com `message`.
+> Isso inclui responsáveis e solicitações ativas que o registram; solicitações já excluídas são apagadas de vez junto (ver `padroes.md`).
 
 **Resposta de sucesso `200`:**
 

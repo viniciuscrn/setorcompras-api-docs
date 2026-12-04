@@ -2,7 +2,7 @@
 
 > Formatos comuns (paginação `?per_page=`/`?q=`, `{ data, message }`, números, erros): [padroes.md](padroes.md).
 
-Base URL: `/api/{ente}/solicitacoes` — permissão `solicitacoes` (o relatório `totais-diretos` usa `relatorios.ver`).
+Base URL: `/api/{ente}/solicitacoes` — permissão `solicitacoes` (o relatório `totais-diretos` usa `relatorios.ver`; outros relatórios em [relatorios.md](relatorios.md)).
 
 > Todas as rotas ficam sob o slug da instituição (`/api/{ente}/...`) e exigem `Authorization: Bearer {token}`.
 
@@ -21,7 +21,7 @@ Excluir uma solicitação (exclusão lógica) devolve o saldo ao contrato e o li
 
 ## GET /solicitacoes
 
-Lista paginada. Filtros: `empresa_id`, `responsavel_id`, `empresa_licitacao_id`, `natureza_id`, `ehlicitada` (`1`/`0`), `ano`; `q` busca em guia, protocolo, descrição e razão social.
+Lista paginada. Filtros: `empresa_id`, `responsavel_id`, `orgao_id`, `secretaria_id`, `empresa_licitacao_id`, `natureza_id`, `ehlicitada` (`1`/`0`), `ano`; `q` busca em guia, protocolo, descrição e razão social.
 
 ```json
 {
@@ -29,9 +29,11 @@ Lista paginada. Filtros: `empresa_id`, `responsavel_id`, `empresa_licitacao_id`,
     {
       "id": 1, "guia": "1JX26", "protocolo": "202604041525148K3Z", "data": "2026-03-10",
       "descricao": "Material de escritório", "obs": null, "ehlicitada": true,
-      "empresa_id": 1, "empresa_licitacao_id": 1, "natureza_id": null, "responsavel_id": 2, "user_id": 1,
+      "empresa_id": 1, "empresa_licitacao_id": 1, "natureza_id": null, "responsavel_id": 2,
+      "orgao_id": 5, "secretaria_id": 2, "user_id": 1,
       "empresa": { ... }, "contrato": { ..., "licitacao": { ... } }, "natureza": null,
-      "responsavel": { ... }, "user": { "id": 1, "name": "Admin" }
+      "responsavel": { ... }, "orgao": { "id": 5, "nome": "UBS Centro" }, "secretaria": { "id": 2, "nome": "Saúde" },
+      "user": { "id": 1, "name": "Admin" }
     }
   ]
 }
@@ -55,6 +57,10 @@ Igual ao item da lista, mais `produtos` (com `produto` e `item_do_contrato`) e `
 | `responsavel_id` | integer | Sim | |
 
 `guia`, `protocolo` e `user_id` (o usuário do token) são definidos pela API — se enviados, são ignorados.
+
+`orgao_id` e `secretaria_id` também: a API grava o órgão do responsável e a secretaria desse órgão (retrato do momento).
+Se o responsável mudar de órgão depois, a solicitação continua no órgão antigo; trocar o `responsavel_id` da solicitação
+refaz o retrato. É o que usa o [relatório por empresa](relatorios.md).
 
 Erros `422`: `empresa_licitacao_id` ("Informe o contrato…", "O contrato informado é de outra empresa."),
 `data` ("A data da solicitação está fora da vigência do contrato."), `natureza_id` ("Informe a natureza…", "…desativada.").

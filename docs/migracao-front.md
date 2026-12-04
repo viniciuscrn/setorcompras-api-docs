@@ -227,6 +227,12 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 
 - Permissão: `relatorios.ver` (todos os perfis).
 
+### Relatório por empresa (novo) — [relatorios.md](relatorios.md)
+- `GET /relatorios/empresas` (empresas com solicitações no período) e `GET /relatorios/empresas/{id}?secretaria_id=&orgao_id=`
+  (filtros em cascata, `resumo` e solicitações paginadas).
+- Solicitações agora trazem `orgao_id`/`secretaria_id` (e `orgao`/`secretaria`), gravados pela API a partir do responsável;
+  a listagem aceita `?orgao_id=` e `?secretaria_id=`.
+
 ---
 
 ## 4. Ordem sugerida para ajustar o front
@@ -240,7 +246,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 7. Contratos: `ehreforma`, novos campos de saldo; itens do contrato com quantidade/preço/marca e edição; CSV com `data`.
 8. Aditivos: supressão (negativo), justificativa quando a API pedir, novo resumo.
 9. Solicitações: escolher contrato vigente (licitada) ou natureza (direta); itens pelo item do contrato; novos nomes de campo.
-10. Relatório de compras diretas por natureza.
+10. Relatório de compras diretas por natureza e relatório por empresa (empresa → secretaria → órgão).
 11. Instituição: `logo_url` e envio do brasão por `POST` multipart.
 
 ---

@@ -2,9 +2,9 @@
 
 Este documento define a ordem recomendada para o frontend implementar a integração com a API, respeitando as dependências entre os recursos.
 
-> **Multi-instituição:** cada instituição (ente) tem banco próprio e é identificada pelo slug na URL — as rotas das etapas 1 a 9 ficam em `/api/{ente}/...` (ex.: `/api/agua-branca/login`). O token emitido em um ente só vale nele.
+> **Multi-instituição:** cada instituição (ente) tem banco próprio e é identificada pelo slug na URL — as rotas das etapas 1 a 10 ficam em `/api/{ente}/...` (ex.: `/api/agua-branca/login`). O token emitido em um ente só vale nele.
 >
-> **Duas áreas independentes:** a **área de admin** (`/api/admin/...`, Etapa 0), onde a equipe do SetorCompras cadastra as instituições, e a **área da instituição** (`/api/{ente}/...`, etapas 1 a 9), usada pela prefeitura. Cada uma tem o seu login; o token de uma não vale na outra (`401`). Podem ser dois módulos do mesmo front ou dois apps.
+> **Duas áreas independentes:** a **área de admin** (`/api/admin/...`, Etapa 0), onde a equipe do SetorCompras cadastra as instituições, e a **área da instituição** (`/api/{ente}/...`, etapas 1 a 10), usada pela prefeitura. Cada uma tem o seu login; o token de uma não vale na outra (`401`). Podem ser dois módulos do mesmo front ou dois apps.
 
 ---
 
@@ -308,6 +308,19 @@ Consulte: [docs/solicitacoes.md](solicitacoes.md)
 
 ---
 
+## Etapa 10 — Relatórios
+
+**Depende de:** Solicitações (Etapas 8 e 9)
+
+| Endpoint | Método | Descrição |
+| -------- | ------ | --------- |
+| `/api/{ente}/relatorios/empresas?ano=` | GET | Empresas com solicitações no período (1º select) |
+| `/api/{ente}/relatorios/empresas/{id}?secretaria_id=&orgao_id=&ano=` | GET | Relatório por empresa com filtros em cascata (secretarias → órgãos), resumo e solicitações |
+
+Consulte: [docs/relatorios.md](relatorios.md)
+
+---
+
 ## Resumo da Ordem
 
 | Etapa | Módulo                  | Depende de                       |
@@ -329,3 +342,4 @@ Consulte: [docs/solicitacoes.md](solicitacoes.md)
 | 7     | Aditivos                | Licitações x Produtos            |
 | 8     | Solicitações            | Empresas + Responsáveis + Contratos / Naturezas |
 | 9     | Solicitações x Produtos | Solicitações + Itens do contrato |
+| 10    | Relatórios              | Solicitações                     |

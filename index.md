@@ -57,3 +57,4 @@ slug na URL: `/api/{ente}/...` (ex.: `/api/agua-branca/login`).
 ## Compras
 
 - [Solicitações e itens](docs/solicitacoes.md)
+- [Relatórios](docs/relatorios.md)
