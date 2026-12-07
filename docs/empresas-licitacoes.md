@@ -10,7 +10,7 @@ A mesma empresa pode ter vários contratos (inclusive na mesma licitação, ex.:
 | Método | Rota | Descrição |
 |--------|------|-----------|
 | GET | `/empresas-licitacoes?licitacao_id=&empresa_id=&vigentes_em=YYYY-MM-DD&q=` | Lista paginada com saldo; `q` busca no nº do contrato, razão social e nº da licitação |
-| GET | `/empresas-licitacoes/{id}` | Detalhe com saldo e itens |
+| GET | `/empresas-licitacoes/{id}` | Detalhe com o resumo do saldo e a quantidade de itens (os itens, paginados, em [`.../produtos`](licitacoes-produtos.md)) |
 | POST | `/empresas-licitacoes` | Cria (`201`) |
 | PUT/PATCH | `/empresas-licitacoes/{id}` | Atualiza |
 | DELETE | `/empresas-licitacoes/{id}` | Exclusão lógica; `409` se tiver solicitações ativas (as excluídas não impedem) |
@@ -44,13 +44,14 @@ Com solicitações já lançadas, não é possível trocar `empresa_id` nem `lic
       "valor_itens": 450.0,
       "valor_utilizado": 91.0,
       "valor_disponivel": 4909.0
-    },
-    "itens": [ { "id": 1, "produto": { ... }, "quant_contratada": 12, "quant_disponivel": 9, "...": "ver licitacoes-produtos.md" } ]
+    }
   }
 }
 ```
 
-- `quantidade_itens`: quantos itens o contrato tem (o tamanho de `itens`). Vem na lista e no detalhe.
+- O contrato **não traz mais os itens** (`itens`): busque-os paginados em `GET /empresas-licitacoes/{id}/produtos`
+  ([licitacoes-produtos.md](licitacoes-produtos.md)).
+- `quantidade_itens`: quantos itens o contrato tem. Vem na lista, no detalhe e nas respostas de gravação.
 - `valor_itens`: soma de quantidade original × preço original dos itens.
 - `valor_utilizado`: soma dos itens das solicitações (não excluídas) que consomem este contrato.
 - `valor_disponivel`: `valor_contrato − valor_utilizado`.

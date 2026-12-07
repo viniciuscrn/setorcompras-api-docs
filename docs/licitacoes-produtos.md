@@ -9,7 +9,7 @@ O mesmo produto não se repete no mesmo contrato.
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
-| GET | `/produtos` | Itens com saldo + resumo do contrato |
+| GET | `/produtos?q=&per_page=&page=` | Itens com saldo, **paginados**, + resumo do contrato |
 | POST | `/produtos` | Inclui um item (`201`) |
 | PUT/PATCH | `/produtos/{item}` | Altera quantidade, preço, marca, nº |
 | DELETE | `/produtos/{item}` | Remove; `409` se tiver solicitações ativas ou aditivos. Solicitações já excluídas são apagadas de vez junto |
@@ -19,7 +19,10 @@ O mesmo produto não se repete no mesmo contrato.
 
 Item de outro contrato na URL → `404`.
 
-## GET — itens com saldo
+## GET — itens com saldo (paginado)
+
+Paginação padrão (`?per_page=` 1–100, padrão 15; `?page=`), em ordem de `numero_item` (itens sem número no fim).
+`q` busca na descrição do produto, na marca e no nº do item. `saldo` é sempre o resumo do **contrato inteiro**, não da página.
 
 ```json
 {
@@ -34,6 +37,8 @@ Item de outro contrato na URL → `404`.
       "quant_utilizada": 3, "quant_disponivel": 9, "valor_disponivel": 243
     }
   ],
+  "links": { ... },
+  "meta": { "current_page": 1, "last_page": 1, "per_page": 15, "total": 1, ... },
   "saldo": { "valor_contrato": 5000, "valor_itens": 450, "valor_utilizado": 91, "valor_disponivel": 4909 }
 }
 ```

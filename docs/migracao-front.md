@@ -150,10 +150,10 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 | Antes | Agora |
 |-------|-------|
 | `valor_total_produtos` | `saldo.valor_itens` |
-| `quantidade_total_produtos` | — (some `itens[].quant_original`) |
+| `quantidade_total_produtos` | `quantidade_itens` (nº de itens) |
 | `valor_gasto_contrato` | `saldo.valor_utilizado` |
 | `valor_disponivel_contrato` | `saldo.valor_disponivel` |
-| `produtos` (itens crus) | `itens` (com saldo por item) |
+| `produtos` (itens crus) | — os itens saem do contrato: `GET .../produtos` (paginado, com saldo por item) |
 | — | `vigente_hoje` |
 
 - O gasto agora é **por contrato** (antes somava todas as solicitações licitadas da empresa — dois contratos da mesma empresa se misturavam).
@@ -174,7 +174,8 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 | `valor_disponivel` | `valor_disponivel` |
 | `produto.quant`, `produto.preco`... | `quant_original`, `preco_original`, `marca`, `numero_item` no próprio item |
 
-- A listagem traz também `saldo` (resumo do contrato) ao lado de `data`.
+- A listagem é **paginada** (`?page=`, `?per_page=` até 100, `?q=` na descrição, marca e nº do item) e traz `saldo`
+  (resumo do contrato inteiro) ao lado de `data`/`links`/`meta`. É a única fonte dos itens: o contrato não os embute mais.
 - **Planilha de itens:** aceita `.xlsx`, `.xls`, `.ods` e `.csv` (antes só CSV), com cabeçalho flexível; o preview devolve as linhas em **`data`**
   (antes `dados`), `erros` e `avisos` por linha, `resumo` contra o valor do contrato e `colunas` reconhecidas. Modelo em `GET .../produtos/modelo`.
   Ver [licitacoes-produtos.md](licitacoes-produtos.md).
