@@ -38,6 +38,7 @@ Com solicitações já lançadas, não é possível trocar `empresa_id` nem `lic
     "iniciovigencia": null, "fimvigencia": null, "empresa_id": 1, "licitacao_id": 1,
     "empresa": { ... }, "licitacao": { ..., "modalidade": { ... } },
     "vigente_hoje": true,
+    "quantidade_itens": 3,
     "saldo": {
       "valor_contrato": 5000.0,
       "valor_itens": 450.0,
@@ -49,6 +50,7 @@ Com solicitações já lançadas, não é possível trocar `empresa_id` nem `lic
 }
 ```
 
+- `quantidade_itens`: quantos itens o contrato tem (o tamanho de `itens`). Vem na lista e no detalhe.
 - `valor_itens`: soma de quantidade original × preço original dos itens.
 - `valor_utilizado`: soma dos itens das solicitações (não excluídas) que consomem este contrato.
 - `valor_disponivel`: `valor_contrato − valor_utilizado`.
