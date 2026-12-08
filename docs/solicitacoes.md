@@ -17,6 +17,20 @@ Há dois tipos:
 
 Excluir uma solicitação (exclusão lógica) devolve o saldo ao contrato e o limite à natureza.
 
+**Período da solicitação** (licitada e direta). O ano da data decide em qual limite anual a compra entra, então a API
+limita quando ela pode ser lançada ou mexida ("hoje" é o dia do servidor):
+
+| Data da solicitação | Quem pode criar, alterar o cabeçalho, mexer nos itens e excluir |
+|---|---|
+| Futura | ninguém — `422` "A data da solicitação não pode ser futura." |
+| Ano corrente, até hoje | quem gerencia solicitações (admin, gerente, compras) |
+| Ano anterior | só **admin e gerente**, até **31/01** do ano corrente (`SOLICITACAO_CORTE_ANO_ANTERIOR`, padrão `01-31`) |
+| Dois anos atrás ou mais | ninguém (só consulta) |
+
+Vale para a data nova (criar ou mudar a data) e para a data atual da solicitação (qualquer alteração, item ou exclusão).
+Fora disso, `422` em `data`, por exemplo: "Solicitações de 2026 só podem ser lançadas ou alteradas por admin ou gerente
+até 31/01/2027." ou "Solicitações de 2025 não podem mais ser lançadas nem alteradas.". Consultar continua liberado.
+
 **Limite por unidade gestora.** O limite da natureza é contado por ano **e por unidade gestora**: a secretaria gravada na
 solicitação, se for marcada como unidade gestora (fundo com CNPJ próprio), tem conta própria; as demais secretarias somam
 juntas na instituição ([secretarias.md](secretarias.md)).
