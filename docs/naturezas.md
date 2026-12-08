@@ -4,18 +4,19 @@
 
 Base URL: `/api/{ente}/naturezas` — permissão `catalogo`.
 
-Cada instituição cadastra os **objetos/naturezas de despesa** com o **limite anual de compra direta** (art. 75 da Lei 14.133 —
-o limite vale por objeto no exercício, não por fornecedor). Toda solicitação direta escolhe uma natureza, e a API **bloqueia**
-o item que faria o total do ano naquela natureza passar do limite.
+Compra direta, aqui, é a **pequena compra sem licitação** (pronto pagamento / contrato verbal, art. 95, § 2º, da Lei 14.133).
+Cada instituição cadastra os **objetos/naturezas de despesa** com o **limite anual de compra direta** — o limite vale por
+natureza no ano, não por fornecedor. Toda solicitação direta escolhe uma natureza. Passar do limite **não bloqueia**:
+o item é gravado e a API devolve um **aviso** (`aviso_limite` no item, aviso fixo na solicitação e no relatório
+`totais-diretos` — veja [solicitacoes.md](solicitacoes.md)).
 
 **Naturezas padrão.** Cada instituição já começa com 21 naturezas essenciais (combustíveis, gêneros alimentícios, material
 de expediente, limpeza, informática, peças e manutenção de veículos, serviços gráficos, TI, material permanente, obras…),
-com o elemento de despesa na `descricao` e o limite do art. 75 vigente em 2026 (Decreto 12.807/2025):
+com o elemento de despesa na `descricao` e o limite anual inicial de **R$ 13.098,41** (valor de 2026 do art. 95, § 2º;
+configurável por `LIMITE_COMPRA_DIRETA`).
 
-| Inciso | Para | Limite anual inicial |
-|--------|------|----------------------|
-| I | obras, serviços de engenharia e manutenção de veículos | R$ 130.984,20 |
-| II | demais compras e serviços | R$ 65.492,11 |
+> Até 2026-12-08 as naturezas padrão nasciam com os limites de dispensa do art. 75 (R$ 65.492,11 / R$ 130.984,20). No deploy,
+> as que a instituição não tinha alterado (mesmo nome, descrição e limite) passam para R$ 13.098,41; as ajustadas ficam como estão.
 
 São criadas **uma vez** por instituição (também nas que já existiam, no deploy) e só as que faltam pelo nome. Depois disso
 são cadastros comuns: a instituição edita o limite, desativa ou exclui. A lista está em `database/seeders/NaturezasSeeder.php`.

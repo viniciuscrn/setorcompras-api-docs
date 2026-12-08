@@ -212,7 +212,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 - **`aditivo_id` saiu.**
 - **Licitada:** envie **`licitacao_produto_id`** (item do contrato) + `quant`. A quantidade tem que caber no saldo do item (`422`).
   O **preço é sempre o atual do contrato** — `preco_unitario` enviado é ignorado; `produto_id` vem do item.
-- **Direta:** `produto_id` + `quant` + `preco_unitario`. O item que faria o total do ano da natureza passar do limite é **recusado** (`422`, com o disponível na mensagem).
+- **Direta:** `produto_id` + `quant` + `preco_unitario`. Só aceita produto **cadastrado na empresa** (`/empresas/{id}/produtos-nao-licitados` — [empresas.md](empresas.md#produtos-não-licitados)); fora da lista → `422` em `produto_id`. A rota `produtos-diretos` (histórico) **saiu**: a lista nova já traz a `ultima_compra`. Passar do limite anual da natureza **não bloqueia** (antes era `422`): o item é gravado e a resposta traz `aviso_limite`. A solicitação (lista e detalhe) também traz `aviso_limite` fixo enquanto estiver acima do limite — mostrar em destaque.
 - `valor_total_item` → **`valor_total`**. A listagem traz `valor_total` da solicitação ao lado de `data`.
 - Item de outra solicitação na URL → `404` (antes `403`).
 

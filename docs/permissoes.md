@@ -20,7 +20,7 @@ Uma ação sem permissão responde `403` com `"message": "Seu perfil não tem pe
 | `estrutura` | `/secretarias`, `/orgaos`, `/responsaveis` |
 | `catalogo` | `/empresas`, `/produtos`, `/modalidades`, `/naturezas` |
 | `licitacoes` | `/licitacoes`, `/empresas-licitacoes` (incl. itens — criar, alterar, remover — modelo, preview e importação da planilha), `/aditivos` |
-| `solicitacoes` | `/solicitacoes`, `/solicitacoes/{id}/produtos`, `/empresas/{id}/produtos-diretos` e `/produtos/{id}/contratos-vigentes` |
+| `solicitacoes` | `/solicitacoes`, `/solicitacoes/{id}/produtos`, `/empresas/{id}/produtos-nao-licitados` e `/produtos/{id}/contratos-vigentes` |
 | `relatorios` | `/solicitacoes/totais-diretos` e `/relatorios/...` (só `ver`) |
 
 Sem permissão específica: `/login`, `/logout`, `/me`, `PUT /senha`.

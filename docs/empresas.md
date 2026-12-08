@@ -42,3 +42,41 @@ CPF/CNPJ e telefone são **gravados e devolvidos só com dígitos** — a másca
 **Erros `422`:** `"O CPF/CNPJ informado é inválido."`, `"Já existe uma empresa com este CPF/CNPJ."`.
 
 > O limite de compra direta **não é mais por empresa**: ele fica na natureza de despesa ([naturezas.md](naturezas.md)).
+
+---
+
+## Produtos não licitados
+
+Base URL: `/api/{ente}/empresas/{empresa}/produtos-nao-licitados` — permissão **`solicitacoes`** (ver: todos os perfis;
+cadastrar/remover: admin, gerente e compras).
+
+Produtos que a empresa fornece fora de licitação. São **os únicos** que podem ser escolhidos na compra direta (solicitação
+não licitada) dessa empresa. A lista guarda só o produto: preço e marca são informados em cada solicitação.
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| GET | `/empresas/{id}/produtos-nao-licitados?q=&per_page=` | Lista paginada em ordem alfabética; `q` busca na descrição |
+| POST | `/empresas/{id}/produtos-nao-licitados` | Cadastra (`201`) |
+| DELETE | `/empresas/{id}/produtos-nao-licitados/{produto_id}` | Tira da lista (`404` se não estiver). Compras já feitas não mudam; o produto continua no catálogo |
+
+**POST** — informe `produto_id` (do catálogo) **ou** `descricao` + `unidade`. Por descrição, o produto do catálogo com a
+mesma descrição e unidade (ignorando maiúsculas e espaços) é reaproveitado; se não existir, é criado.
+Produto já cadastrado na empresa → `422` em `produto_id`: "Este produto já está cadastrado para a empresa.".
+
+```json
+{ "descricao": "Copo de vidro 300 ml", "unidade": "UN" }
+```
+
+**Resposta** (cada item da lista e o `data` do POST):
+
+```json
+{
+  "id": 3, "descricao": "Copo de vidro 300 ml", "unidade": "UN",
+  "ultima_compra": { "data": "2026-04-10", "preco_unitario": 5.9, "marca": "Nadir", "solicitacao_id": 12, "guia": "1JX26" }
+}
+```
+
+`id` é o do produto (use como `produto_id` no item da solicitação). `ultima_compra` é a compra direta mais recente desse
+produto **nessa empresa** (solicitações excluídas não contam) ou `null`.
+
+Excluir a empresa ou o produto do catálogo apaga junto a ligação.

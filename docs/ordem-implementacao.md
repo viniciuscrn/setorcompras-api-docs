@@ -299,7 +299,7 @@ Consulte: [docs/solicitacoes.md](solicitacoes.md)
 | `/api/{ente}/solicitacoes/{id}/produtos`          | POST      | Adicionar produto à solicitação |
 | `/api/{ente}/solicitacoes/{id}/produtos/{itemId}` | PUT/PATCH | Atualizar item                  |
 | `/api/{ente}/solicitacoes/{id}/produtos/{itemId}` | DELETE    | Remover item                    |
-| `/api/{ente}/empresas/{id}/produtos-diretos`      | GET       | Já comprados direto da empresa (último preço e marca) |
+| `/api/{ente}/empresas/{id}/produtos-nao-licitados` | GET/POST/DELETE | Produtos não licitados da empresa (únicos aceitos na compra direta; último preço e marca) |
 | `/api/{ente}/produtos/{id}/contratos-vigentes?data=` | GET    | Contratos vigentes com saldo para o produto + `aviso` |
 
 > Licitada: envie `licitacao_produto_id` + `quant` (preço = preço atual do item; quantidade ≤ saldo). Direta: `produto_id` + `quant` + `preco_unitario` + `marca` opcional (limite anual da natureza); a resposta traz `aviso` se o produto tiver saldo em contrato vigente.

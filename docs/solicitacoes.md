@@ -13,9 +13,18 @@ Há dois tipos:
 | Liga-se a | um **contrato** (`empresa_licitacao_id`) da mesma empresa, **vigente na data** | uma **natureza de despesa** ativa (`natureza_id`) |
 | Itens | itens do contrato; quantidade ≤ saldo do item | produtos do catálogo com preço informado |
 | Preço | sempre o **preço atual** do item do contrato | informado no item |
-| Limite | saldo de cada item do contrato | **limite anual** da natureza (bloqueia) |
+| Limite | saldo de cada item do contrato (bloqueia) | **limite anual** da natureza (só avisa — `aviso_limite`) |
 
 Excluir uma solicitação (exclusão lógica) devolve o saldo ao contrato e o limite à natureza.
+
+**Aviso fixo de limite (compra direta).** Passar do limite anual da natureza **não bloqueia**. Toda resposta com solicitação
+(lista, detalhe, criação, edição) traz `aviso_limite` (string ou `null`): vem preenchido na solicitação com a qual o total
+do ano na natureza — somando em ordem de `data` (e `id`) — passou do limite, e nas seguintes. As anteriores, que couberam,
+ficam com `null`. É recalculado a cada consulta: excluir uma solicitação ou baixar um item pode tirar o aviso. Licitada → sempre `null`.
+
+```json
+"aviso_limite": "Compra direta acima do limite anual: com esta solicitação, \"Material de expediente\" soma R$ 13.250,00 em 2026, limite de R$ 13.098,41."
+```
 
 ---
 
@@ -98,7 +107,8 @@ Aparecem as naturezas ativas e as inativas que tiveram gasto no ano. Solicitaç�
 }
 ```
 
-`aviso`: a partir de 80 % → "Limite anual de compra direta próximo do fim."; 100 % → "Limite anual de compra direta atingido.".
+`aviso`: a partir de 80 % → "Limite anual de compra direta próximo do fim."; 100 % → "Limite anual de compra direta atingido.";
+acima de 100 % → "Limite anual de compra direta ultrapassado." (`disponivel` fica 0; `percentual_consumido` passa de 100).
 `percentual_consumido` é `null` quando o limite é 0.
 
 ---
@@ -119,9 +129,12 @@ Base URL: `/api/{ente}/solicitacoes/{id}/produtos`. Item de outra solicitação 
       "valor_total": 81.0
     }
   ],
-  "valor_total": 91.0
+  "valor_total": 91.0,
+  "aviso_limite": null
 }
 ```
+
+`aviso_limite`: o mesmo aviso fixo da solicitação (veja acima).
 
 ## POST / PUT
 
@@ -139,13 +152,14 @@ A `marca` é copiada do item do contrato.
 
 | Campo | Tipo | Obrigatório | Regra |
 |-------|------|-------------|-------|
-| `produto_id` | integer | Sim | produto do catálogo |
+| `produto_id` | integer | Sim | produto **da lista de não licitados da empresa** da solicitação (`422` se não estiver; na edição também vale) |
 | `quant` | number | Sim | > 0 |
 | `preco_unitario` | number | Sim | ≥ 0 |
 | `marca` | string | Não | até 191 caracteres; vazio limpa; ausente no `PUT` mantém a atual |
 
-O total do ano na natureza (todas as empresas), somado a este item, não pode passar do `limite_anual` (`422` em `quant`,
-com o valor ainda disponível na mensagem).
+**Limite anual da natureza (só compra direta):** o item é gravado mesmo que o total do ano na natureza (todas as empresas)
+passe do `limite_anual`. Nesse caso a resposta do POST/PUT traz `aviso_limite` (senão `null`):
+"As compras diretas de "Material de expediente" em 2026 somam R$ 13.250,00, acima do limite anual de R$ 13.098,41."
 
 **Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
 quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado
@@ -155,7 +169,8 @@ precisa de justificativa. **Não bloqueia**: o item é gravado; o front só most
 {
   "data": { "id": 7, "produto_id": 3, "quant": 2, "preco_unitario": 30, "marca": null, ... },
   "message": "Item adicionado à solicitação com sucesso.",
-  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica."
+  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica.",
+  "aviso_limite": null
 }
 ```
 
@@ -167,28 +182,14 @@ O preço fica gravado no item: aditivos posteriores não mudam itens já lançad
 
 ---
 
-# Apoio à compra direta
+# Compra direta: produtos não licitados e contratos vigentes
 
-Permissão `solicitacoes` (ver). Solicitações excluídas não contam.
+Solicitações excluídas não contam.
 
-## GET /empresas/{empresa}/produtos-diretos?q=&per_page=
-
-O que já se comprou **diretamente** dessa empresa — para o front sugerir preço e marca ao incluir um item.
-Paginado (`{ data, links, meta }`), da compra mais recente para a mais antiga; `?q=` busca na descrição do produto.
-
-```json
-{
-  "data": [
-    {
-      "produto": { "id": 3, "descricao": "Papel A4", "unidade": "UN" },
-      "compras": 2,
-      "quant_total": 15,
-      "ultima_compra": { "data": "2026-04-10", "preco_unitario": 27.9, "marca": "Report", "solicitacao_id": 12, "guia": "1JX26" }
-    }
-  ],
-  "links": { ... }, "meta": { ... }
-}
-```
+**Produtos não licitados da empresa.** A compra direta só aceita produtos cadastrados na empresa da solicitação.
+A lista fica em `/empresas/{empresa}/produtos-nao-licitados`, documentada em [empresas.md](empresas.md#produtos-não-licitados).
+Ao escolher a empresa na solicitação direta, o front carrega essa lista: cada produto vem com a `ultima_compra` direta
+dela, para sugerir preço e marca.
 
 ## GET /produtos/{produto}/contratos-vigentes?data=Y-m-d
 
@@ -210,8 +211,8 @@ mesmo `aviso` devolvido na gravação do item. Use a data da solicitação. Item
 }
 ```
 
-Sugestão de tela: ao escolher a empresa, carregar `produtos-diretos` para oferecer os produtos já comprados com o último
-preço; ao escolher o produto, consultar `contratos-vigentes` e mostrar o aviso antes de gravar.
+Sugestão de tela: ao escolher a empresa, carregar `produtos-nao-licitados` dela (com o último preço); ao escolher o
+produto, consultar `contratos-vigentes` e mostrar o aviso antes de gravar.
 
 ---
 
