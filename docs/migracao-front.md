@@ -212,12 +212,13 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 - **`aditivo_id` saiu.**
 - **Licitada:** envie **`licitacao_produto_id`** (item do contrato) + `quant`. A quantidade tem que caber no saldo do item (`422`).
   O **preço é sempre o atual do contrato** — `preco_unitario` enviado é ignorado; `produto_id` vem do item.
-- **Direta:** `produto_id` + `quant` + `preco_unitario`. Só aceita produto **cadastrado na empresa** (`/empresas/{id}/produtos-nao-licitados` — [empresas.md](empresas.md#produtos-não-licitados)); fora da lista → `422` em `produto_id`. A rota `produtos-diretos` (histórico) **saiu**: a lista nova já traz a `ultima_compra`. Passar do limite anual da natureza **não bloqueia** (antes era `422`): o item é gravado e a resposta traz `aviso_limite`. A solicitação (lista e detalhe) também traz `aviso_limite` fixo enquanto estiver acima do limite — mostrar em destaque.
+- **Direta:** `produto_id` + `quant` + `preco_unitario`. Só aceita produto **cadastrado na empresa** (`/empresas/{id}/produtos-nao-licitados` — [empresas.md](empresas.md#produtos-não-licitados)); fora da lista → `422` em `produto_id`. A rota `produtos-diretos` (histórico) **saiu**: a lista nova já traz a `ultima_compra`. Passar do limite anual da natureza **não bloqueia** (antes era `422`): o item é gravado e a resposta traz `aviso_limite`. A solicitação (lista e detalhe) também traz `aviso_limite` fixo enquanto estiver acima do limite — mostrar em destaque. O limite é contado **por unidade gestora** (secretaria com `unidade_gestora: true`; as demais somam na instituição).
 - `valor_total_item` → **`valor_total`**. A listagem traz `valor_total` da solicitação ao lado de `data`.
 - Item de outra solicitação na URL → `404` (antes `403`).
 
 ### Relatório `totais-diretos` — [solicitacoes.md](solicitacoes.md#get-solicitacoestotais-diretosano)
 - **Era por empresa, agora é por natureza de despesa**, com o detalhe por empresa dentro de cada natureza.
+- **Por unidade gestora:** `?unidade_gestora_id=` (secretaria com `unidade_gestora: true`, listadas em `/secretarias?unidade_gestora=1`); sem ele, a instituição. A resposta traz `unidade_gestora: { id, nome }` — colocar um seletor de unidade na tela.
 
 | Antes (por empresa) | Agora (por natureza) |
 |---------------------|----------------------|

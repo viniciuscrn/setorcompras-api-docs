@@ -17,13 +17,17 @@ Há dois tipos:
 
 Excluir uma solicitação (exclusão lógica) devolve o saldo ao contrato e o limite à natureza.
 
+**Limite por unidade gestora.** O limite da natureza é contado por ano **e por unidade gestora**: a secretaria gravada na
+solicitação, se for marcada como unidade gestora (fundo com CNPJ próprio), tem conta própria; as demais secretarias somam
+juntas na instituição ([secretarias.md](secretarias.md)).
+
 **Aviso fixo de limite (compra direta).** Passar do limite anual da natureza **não bloqueia**. Toda resposta com solicitação
 (lista, detalhe, criação, edição) traz `aviso_limite` (string ou `null`): vem preenchido na solicitação com a qual o total
-do ano na natureza — somando em ordem de `data` (e `id`) — passou do limite, e nas seguintes. As anteriores, que couberam,
+do ano na natureza **e na unidade gestora** — somando em ordem de `data` (e `id`) — passou do limite, e nas seguintes. As anteriores, que couberam,
 ficam com `null`. É recalculado a cada consulta: excluir uma solicitação ou baixar um item pode tirar o aviso. Licitada → sempre `null`.
 
 ```json
-"aviso_limite": "Compra direta acima do limite anual: com esta solicitação, \"Material de expediente\" soma R$ 13.250,00 em 2026, limite de R$ 13.098,41."
+"aviso_limite": "Compra direta acima do limite anual: com esta solicitação, \"Material de expediente\" soma R$ 13.250,00 em 2026 (Fundo Municipal de Saúde), limite de R$ 13.098,41."
 ```
 
 ---
@@ -90,12 +94,17 @@ for excluído depois, ela é apagada de vez junto (ver `padroes.md`).
 
 ## GET /solicitacoes/totais-diretos?ano={ano}
 
-Compras diretas do ano **por natureza de despesa**, contra o limite anual de cada uma, com o detalhe por empresa.
-Aparecem as naturezas ativas e as inativas que tiveram gasto no ano. Solicitações excluídas não contam.
+Compras diretas do ano **por natureza de despesa** numa **unidade gestora**, contra o limite anual de cada uma, com o
+detalhe por empresa. Aparecem as naturezas ativas e as inativas que tiveram gasto no ano. Solicitações excluídas não contam.
+
+`?unidade_gestora_id=` (opcional): id da secretaria marcada como unidade gestora ([secretarias.md](secretarias.md)). Sem ele, a unidade
+da instituição (todas as secretarias não marcadas). Secretaria que não é unidade gestora → `422`
+("A secretaria informada não é uma unidade gestora."). `unidade_gestora.id` é `null` na instituição.
 
 ```json
 {
   "ano": 2026,
+  "unidade_gestora": { "id": 3, "nome": "Fundo Municipal de Saúde" },
   "data": [
     {
       "natureza_id": 1, "nome": "Material de expediente", "ativo": true, "ano": 2026,
@@ -158,8 +167,8 @@ A `marca` é copiada do item do contrato.
 | `marca` | string | Não | até 191 caracteres; vazio limpa; ausente no `PUT` mantém a atual |
 
 **Limite anual da natureza (só compra direta):** o item é gravado mesmo que o total do ano na natureza (todas as empresas)
-passe do `limite_anual`. Nesse caso a resposta do POST/PUT traz `aviso_limite` (senão `null`):
-"As compras diretas de "Material de expediente" em 2026 somam R$ 13.250,00, acima do limite anual de R$ 13.098,41."
+passe do `limite_anual` na unidade gestora da solicitação. Nesse caso a resposta do POST/PUT traz `aviso_limite` (senão `null`):
+"As compras diretas de "Material de expediente" em 2026 (Fundo Municipal de Saúde) somam R$ 13.250,00, acima do limite anual de R$ 13.098,41."
 
 **Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
 quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado

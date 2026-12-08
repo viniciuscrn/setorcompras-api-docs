@@ -6,7 +6,8 @@ Base URL: `/api/{ente}/naturezas` — permissão `catalogo`.
 
 Compra direta, aqui, é a **pequena compra sem licitação** (pronto pagamento / contrato verbal, art. 95, § 2º, da Lei 14.133).
 Cada instituição cadastra os **objetos/naturezas de despesa** com o **limite anual de compra direta** — o limite vale por
-natureza no ano, não por fornecedor. Toda solicitação direta escolhe uma natureza. Passar do limite **não bloqueia**:
+natureza no ano **e por unidade gestora** (cada fundo com CNPJ próprio tem o seu; as demais secretarias somam juntas na
+instituição — [secretarias.md](secretarias.md)), não por fornecedor. Toda solicitação direta escolhe uma natureza. Passar do limite **não bloqueia**:
 o item é gravado e a API devolve um **aviso** (`aviso_limite` no item, aviso fixo na solicitação e no relatório
 `totais-diretos` — veja [solicitacoes.md](solicitacoes.md)).
 
