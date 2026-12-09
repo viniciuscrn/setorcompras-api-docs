@@ -215,6 +215,12 @@ Mais de um aviso vem no mesmo texto, separados por espaço. Abaixo do contrato n
 referência (primeira compra na empresa e nenhum contrato), `null`. Percentuais iguais para todas as instituições
 (`PRECO_ALERTA_ACIMA`, `PRECO_ALERTA_ABAIXO`).
 
+**Aviso de natureza (só compra direta):** a resposta do POST/PUT traz `aviso_natureza` (string ou `null`). **Não bloqueia.**
+Vem preenchido quando o produto já foi comprado em compra direta numa **natureza diferente** da desta solicitação
+(qualquer empresa e data; sem solicitações excluídas nem o próprio item), citando a mais recente — sinal de lançamento na
+natureza errada: "Este produto já foi comprado na natureza "Material de limpeza e higiene" (última vez em 01/03/2026).
+Confira se a natureza desta solicitação está correta.". Uma solicitação tem uma natureza só (vira um empenho de uma dotação).
+
 **Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
 quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado
 exige o `motivo_fora_contrato` (veja acima); com ele, o item é gravado e o aviso volta para o front exibir.
@@ -225,7 +231,8 @@ exige o `motivo_fora_contrato` (veja acima); com ele, o item é gravado e o avis
   "message": "Item adicionado à solicitação com sucesso.",
   "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica.",
   "aviso_limite": null,
-  "aviso_preco": null
+  "aviso_preco": null,
+  "aviso_natureza": null
 }
 ```
 
