@@ -148,6 +148,7 @@ Base URL: `/api/{ente}/solicitacoes/{id}/produtos`. Item de outra solicitação 
     {
       "id": 1, "solicitacao_id": 1, "produto_id": 3, "licitacao_produto_id": 1,
       "quant": 3, "preco_unitario": 27, "marca": "Chamex",
+      "motivo_fora_contrato": null, "motivo_fora_contrato_descricao": null, "justificativa": null,
       "produto": { ... }, "item_do_contrato": { ... },
       "valor_total": 81.0
     }
@@ -179,6 +180,24 @@ A `marca` é copiada do item do contrato.
 | `quant` | number | Sim | > 0 |
 | `preco_unitario` | number | Sim | ≥ 0 |
 | `marca` | string | Não | até 191 caracteres; vazio limpa; ausente no `PUT` mantém a atual |
+| `motivo_fora_contrato` | string | Só com contrato vigente | **obrigatório quando o produto tem saldo em contrato vigente** na data da solicitação — valores abaixo; ausente no `PUT` mantém o atual |
+| `justificativa` | string | No motivo `outro` | mínimo 15 e máximo 2000 caracteres; obrigatória com `outro`, opcional nos demais; vazio limpa; ausente no `PUT` mantém a atual |
+
+**Motivos da compra fora do contrato** (`motivo_fora_contrato`; a lista também vem em `contratos-vigentes` → `motivos`):
+
+| Valor | Descrição |
+|---|---|
+| `nao_entregou` | Fornecedor do contrato não entregou |
+| `urgencia` | Urgência |
+| `preco_menor` | Preço menor que o do contrato |
+| `quantidade_minima` | Quantidade abaixo do mínimo do contrato |
+| `outro` | Outro (exige `justificativa`) |
+
+Sem motivo, com produto que tem saldo em contrato vigente → `422` em `motivo_fora_contrato`: "Este produto tem saldo no
+contrato CT-001/2026 de Papelaria Ltda. Informe o motivo da compra direta." (contrato sem número: "no contrato da licitação
+001/2026"). `outro` sem justificativa → `422` em `justificativa`. Produto sem contrato com saldo: os campos são aceitos, não
+exigidos. Na compra licitada são ignorados (`null`). O item devolve `motivo_fora_contrato`, `motivo_fora_contrato_descricao`
+e `justificativa`.
 
 **Limite anual da natureza (só compra direta):** o item é gravado mesmo que o total do ano na natureza (todas as empresas)
 passe do `limite_anual` na unidade gestora da solicitação. Nesse caso a resposta do POST/PUT traz `aviso_limite` (senão `null`):
@@ -186,7 +205,7 @@ passe do `limite_anual` na unidade gestora da solicitação. Nesse caso a respos
 
 **Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
 quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado
-precisa de justificativa. **Não bloqueia**: o item é gravado; o front só mostra o aviso.
+exige o `motivo_fora_contrato` (veja acima); com ele, o item é gravado e o aviso volta para o front exibir.
 
 ```json
 {
@@ -230,12 +249,20 @@ mesmo `aviso` devolvido na gravação do item. Use a data da solicitação. Item
       "preco_atual": 26.5, "quant_disponivel": 10
     }
   ],
-  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica."
+  "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica.",
+  "motivos": [
+    { "valor": "nao_entregou", "descricao": "Fornecedor do contrato não entregou" },
+    { "valor": "urgencia", "descricao": "Urgência" },
+    { "valor": "preco_menor", "descricao": "Preço menor que o do contrato" },
+    { "valor": "quantidade_minima", "descricao": "Quantidade abaixo do mínimo do contrato" },
+    { "valor": "outro", "descricao": "Outro" }
+  ]
 }
 ```
 
 Sugestão de tela: ao escolher a empresa, carregar `produtos-nao-licitados` dela (com o último preço); ao escolher o
-produto, consultar `contratos-vigentes` e mostrar o aviso antes de gravar.
+produto, consultar `contratos-vigentes`: se `data` não vier vazio, mostrar o aviso e o select de motivo (`motivos`), com o
+campo de justificativa obrigatório no "Outro", antes de gravar.
 
 ---
 
