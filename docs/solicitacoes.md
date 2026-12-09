@@ -203,6 +203,18 @@ e `justificativa`.
 passe do `limite_anual` na unidade gestora da solicitação. Nesse caso a resposta do POST/PUT traz `aviso_limite` (senão `null`):
 "As compras diretas de "Material de expediente" em 2026 (Fundo Municipal de Saúde) somam R$ 13.250,00, acima do limite anual de R$ 13.098,41."
 
+**Aviso de preço (só compra direta):** a resposta do POST/PUT traz `aviso_preco` (string ou `null`). **Não bloqueia.**
+Referências: a última compra direta do produto **na mesma empresa** (sem contar o próprio item nem solicitações excluídas)
+e o **menor preço em contrato vigente** com saldo na data. Avisa quando o preço fica:
+
+- mais de **30 %** acima da última compra da empresa — "Preço 35 % acima da última compra desta empresa (R$ 20,00 em 01/03/2026).";
+- mais de **30 %** acima do contrato — "Preço 32 % acima do contrato CT-9/2026 (R$ 25,00).";
+- mais de **50 %** abaixo da última compra da empresa — "Preço 52 % abaixo da última compra desta empresa (R$ 25,00 em 05/03/2026). Confira valor e unidade.".
+
+Mais de um aviso vem no mesmo texto, separados por espaço. Abaixo do contrato não avisa (é o motivo `preco_menor`). Sem
+referência (primeira compra na empresa e nenhum contrato), `null`. Percentuais iguais para todas as instituições
+(`PRECO_ALERTA_ACIMA`, `PRECO_ALERTA_ABAIXO`).
+
 **Aviso de contrato vigente (só compra direta):** a resposta do POST/PUT traz `aviso` (string ou `null`). Vem preenchido
 quando o produto tem saldo em algum contrato vigente na data da solicitação — comprar direto o que já foi licitado
 exige o `motivo_fora_contrato` (veja acima); com ele, o item é gravado e o aviso volta para o front exibir.
@@ -212,7 +224,8 @@ exige o `motivo_fora_contrato` (veja acima); com ele, o item é gravado e o avis
   "data": { "id": 7, "produto_id": 3, "quant": 2, "preco_unitario": 30, "marca": null, ... },
   "message": "Item adicionado à solicitação com sucesso.",
   "aviso": "Este produto tem saldo no contrato CT-001/2026 de Papelaria Ltda, por R$ 26,50. Confira se a compra direta se justifica.",
-  "aviso_limite": null
+  "aviso_limite": null,
+  "aviso_preco": null
 }
 ```
 
