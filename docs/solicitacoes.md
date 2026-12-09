@@ -104,6 +104,54 @@ Exclusão lógica. `{ "message": "Solicitação removida com sucesso." }`
 A solicitação excluída deixa de prender empresa, natureza, responsável, produto, usuário e item do contrato: se um deles
 for excluído depois, ela é apagada de vez junto (ver `padroes.md`).
 
+## GET /solicitacoes/{id}/documento
+
+Dados do documento da solicitação para o **front montar e imprimir**: **Ordem de Fornecimento** (licitada) ou
+**Autorização de Compra Direta** (direta). A API só entrega os dados — layout, formatação (CNPJ, moeda, datas) e
+impressão/PDF ficam com o front. Permissão `solicitacoes.ver`.
+
+**Solicitação excluída também responde** (`cancelada: true`, `solicitacao.deleted_at` preenchido) — o front imprime com a
+marca d'água **CANCELADA** e o aviso "Documento sem validade". As demais rotas continuam `404` para ela.
+
+```json
+{
+  "data": {
+    "tipo": "autorizacao_compra_direta",            // ou "ordem_fornecimento"
+    "titulo": "Autorização de Compra Direta",       // ou "Ordem de Fornecimento"
+    "cancelada": false,
+    "unidade_gestora": { "fundo": false, "nome": "Prefeitura Municipal de ...", "cnpj": "12345678000195" },
+    "instituicao": { "id": 1, "nome": "...", "cnpj": "...", "endereco": "...", "bairro": "...", "cidade": "...", "uf": "RN",
+                     "tel": "...", "cel": "...", "email": "...", "site": "...", "logo_url": "https://.../instituicao/logo", ... },
+    "solicitacao": { "id": 7, "guia": "5CUGE", "protocolo": "20260310...", "data": "2026-03-10", "descricao": "...",
+                     "obs": null, "ehlicitada": false, "secretaria": { "id": 1, "nome": "..." },
+                     "orgao": { "id": 1, "nome": "..." }, "deleted_at": null },
+    "fornecedor": { "id": 3, "razaosocial": "...", "cpfcnpj": "45982805000116", "endereco": "...", "bairro": "...",
+                    "cidade": "...", "uf": "RN", "tel": "84999990000", "email": "..." },
+    "contrato": null,                                // licitada: { id, numerocontrato, iniciovigencia, fimvigencia,
+                                                     //   licitacao: { id, numero, objeto, modalidade, vigenciainicio, vigenciafim } }
+    "natureza": { "id": 2, "nome": "Material de copa e cozinha", "descricao": "..." },   // licitada: null
+    "fundamento": "Pequenas compras e pronto pagamento (art. 95, § 2º, da Lei 14.133/2021)",  // licitada: null
+    "itens": [
+      { "id": 10, "numero": 1, "produto_id": 5, "descricao": "Copo de vidro", "unidade": "UN", "marca": null,
+        "quant": 12, "preco_unitario": 102.875, "valor_total": 1234.5,
+        "motivo_fora_contrato": null, "motivo_fora_contrato_descricao": null, "justificativa": null }
+    ],
+    "valor_total": 1234.5,
+    "valor_total_extenso": "mil duzentos e trinta e quatro reais e cinquenta centavos",
+    "ordenador": { "id": 4, "nome": "Fulano", "cargo": "Diretor", "orgao": "Compras" },
+    "lancada": { "por": { "id": 2, "name": "Maria" }, "em": "2026-03-10T14:02:11.000000Z" },
+    "emitida": { "por": { "id": 9, "name": "João" }, "em": "2026-03-12T10:30:00.000000Z" }
+  }
+}
+```
+
+- **Cabeçalho:** `unidade_gestora` — o fundo (`fundo: true`, secretaria com `unidade_gestora`) ou a instituição; brasão em
+  `instituicao.logo_url` (rota pública) e endereço em `instituicao`. Com fundo, mostrar o nome da instituição embaixo.
+- **Itens:** `numero` é o nº do item no contrato (licitada) ou a ordem de lançamento. Na direta, itens com
+  `motivo_fora_contrato` devem aparecer nas observações com a descrição do motivo e a `justificativa`.
+- **Assinatura:** `ordenador` (o responsável da solicitação). **Rodapé:** "Lançada por `lancada.por.name` em … · Emitida
+  por `emitida.por.name` em …" — `lancada.em`/`emitida.em` em ISO 8601 (UTC): converter para o horário local.
+
 ---
 
 ## GET /solicitacoes/totais-diretos?ano={ano}

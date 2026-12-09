@@ -207,6 +207,10 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 - Exclusão lógica: devolve saldo ao contrato e limite à natureza.
 - Respostas trazem `contrato` (com `licitacao`) e `natureza`; `user` só com `id` e `name`.
 - Listagem: novos filtros `empresa_licitacao_id`, `natureza_id`; `?q=` em guia, protocolo, descrição e razão social.
+- **Documento (novo):** `GET /solicitacoes/{id}/documento` — dados da Ordem de Fornecimento (licitada) ou da Autorização
+  de Compra Direta (direta) para o **front montar a página de impressão/PDF** (layout e formatação são do front).
+  Excluída também responde, com `cancelada: true` — imprimir com marca d'água "CANCELADA".
+  Detalhes em [solicitacoes.md](solicitacoes.md#get-solicitacoesiddocumento).
 
 ### Itens da solicitação — [solicitacoes.md](solicitacoes.md)
 - **`aditivo_id` saiu.**
