@@ -138,7 +138,7 @@ marca d'água **CANCELADA** e o aviso "Documento sem validade". As demais rotas 
     ],
     "valor_total": 1234.5,
     "valor_total_extenso": "mil duzentos e trinta e quatro reais e cinquenta centavos",
-    "ordenador": { "id": 4, "nome": "Fulano", "cargo": "Diretor", "orgao": "Compras" },
+    "ordenador": { "id": 4, "nome": "Fulano", "cargo": "Diretor", "tel": "84999990000", "orgao": "Compras" },
     "lancada": { "por": { "id": 2, "name": "Maria" }, "em": "2026-03-10T14:02:11.000000Z" },
     "emitida": { "por": { "id": 9, "name": "João" }, "em": "2026-03-12T10:30:00.000000Z" }
   }

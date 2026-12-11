@@ -23,6 +23,8 @@ Lista paginada (ordem alfabética) com o órgão. `?q=` busca em nome e cargo. O
       "id": 1,
       "nome": "João Silva",
       "cargo": "Diretor",
+    "tel": "84999990000",
+      "tel": "84999990000",
       "orgao_id": 1,
       "created_at": "2026-01-01T00:00:00.000000Z",
       "updated_at": "2026-01-01T00:00:00.000000Z",
@@ -51,6 +53,7 @@ Retorna um responsável com o órgão e a secretaria do órgão. `404` se não e
     "id": 1,
     "nome": "João Silva",
     "cargo": "Diretor",
+    "tel": "84999990000",
     "orgao_id": 1,
     "orgao": {
       "id": 1,
@@ -77,6 +80,7 @@ Cria um novo responsável.
 |-------|------|-------------|-----------|
 | `nome` | string | Sim | Nome do responsável |
 | `cargo` | string | Sim | Cargo |
+| `tel` | string | Não | Telefone (até 20; gravado só com dígitos — a máscara é do front). Ausente na alteração: mantém; `null`: apaga |
 | `orgao_id` | integer | Sim | ID do órgão (deve existir) |
 
 **Resposta de sucesso `201`:**
@@ -88,6 +92,7 @@ Cria um novo responsável.
     "id": 1,
     "nome": "João Silva",
     "cargo": "Diretor",
+    "tel": "84999990000",
     "orgao_id": 1,
     "orgao": { ... },
     "created_at": "2026-01-01T00:00:00.000000Z",
@@ -108,6 +113,7 @@ Atualiza um responsável existente. Envie todos os campos, também no `PATCH` (s
 |-------|------|-------------|-----------|
 | `nome` | string | Sim | Nome do responsável |
 | `cargo` | string | Sim | Cargo |
+| `tel` | string | Não | Telefone (até 20; gravado só com dígitos — a máscara é do front). Ausente na alteração: mantém; `null`: apaga |
 | `orgao_id` | integer | Sim | ID do órgão |
 
 **Resposta de sucesso `200`:**

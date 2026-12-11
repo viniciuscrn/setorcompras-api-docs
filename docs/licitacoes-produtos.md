@@ -52,7 +52,7 @@ Paginação padrão (`?per_page=` 1–100, padrão 15; `?page=`), em ordem de `n
 | Campo | Tipo | Obrigatório | Regra |
 |-------|------|-------------|-------|
 | `produto_id` | integer | Sim, sem `descricao` | produto do catálogo |
-| `descricao` + `unidade` | string | Sim, sem `produto_id` | reaproveita o produto igual do catálogo ou cria um novo |
+| `descricao` + `unidade` | string | Sim, sem `produto_id` | reaproveita o produto igual do catálogo ou cria um novo; descrição até 5.000 caracteres |
 | `quant` | number | Sim | > 0 |
 | `preco` | number | Sim | ≥ 0 (até 4 casas) |
 | `marca` | string | Não | |

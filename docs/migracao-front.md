@@ -115,7 +115,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 
 ### Secretarias, órgãos, responsáveis — [secretarias.md](secretarias.md), [orgaos.md](orgaos.md), [responsaveis.md](responsaveis.md)
 - Secretaria: `cnpj` e `tel` **opcionais** (CNPJ validado se informado).
-- Responsável: `orgaos_id` → **`orgao_id`**.
+- Responsável: `orgaos_id` → **`orgao_id`**; novo campo **`tel`** (opcional, só dígitos — aplicar máscara).
 - Excluir secretaria com órgãos, órgão com responsáveis ou responsável com solicitações → `409`.
 
 ### Empresas — [empresas.md](empresas.md)
@@ -127,6 +127,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
 - **Produto agora é só catálogo:** `descricao` e `unidade`. **`quant`, `preco`, `marca` e `numero_item` saíram** — foram para o item do contrato.
 - Produto igual (mesma descrição, ignorando maiúsculas/espaços, e unidade) não é duplicado: o `POST` devolve o existente com `200`.
 - Unidade é gravada em maiúsculas.
+- Descrição até **5.000 caracteres** (antes 255) — no catálogo, no item do contrato e nos não licitados da empresa: usar `textarea` e não limitar o campo em 255.
 
 ### Modalidades — [modalidades.md](modalidades.md)
 - Nome único (`422` se repetido). Com licitações → `409` ao excluir.
@@ -238,6 +239,7 @@ Referência: [auth.md](auth.md), [permissoes.md](permissoes.md).
   (filtros em cascata, `resumo` e solicitações paginadas).
 - Solicitações agora trazem `orgao_id`/`secretaria_id` (e `orgao`/`secretaria`), gravados pela API a partir do responsável;
   a listagem aceita `?orgao_id=` e `?secretaria_id=`.
+- **Filtro de tipo:** `?ehlicitada=1` (licitadas) / `0` (compras diretas) nas duas rotas — colocar um seletor "Todas / Licitadas / Diretas".
 
 ---
 

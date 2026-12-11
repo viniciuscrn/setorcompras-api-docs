@@ -15,6 +15,12 @@ Permissão `relatorios.ver` (todos os perfis). Só leitura. Solicitações exclu
 
 A resposta devolve o período aplicado em `periodo: { inicio, fim }` (`null` = em aberto).
 
+## Tipo: licitada ou compra direta (vale para as duas rotas)
+
+`?ehlicitada=1` só licitadas, `?ehlicitada=0` só compras diretas; ausente ou vazio, as duas. Outro valor → `422`.
+O filtro vale para tudo: lista de empresas, opções da cascata (secretarias/órgãos), `resumo` e solicitações. A resposta
+devolve o filtro aplicado (`ehlicitada` em `/relatorios/empresas`; `filtros.ehlicitada` no relatório da empresa; `null` = as duas).
+
 ---
 
 # Relatório por empresa
@@ -25,7 +31,7 @@ e o relatório refinado.
 Secretaria e órgão são os **gravados na solicitação** (o órgão do responsável no dia em que ela foi feita, e a secretaria
 desse órgão). Se o responsável mudar de órgão depois, as solicitações antigas continuam onde estavam.
 
-## GET /relatorios/empresas?ano=&inicio=&fim=&q=&per_page=
+## GET /relatorios/empresas?ano=&inicio=&fim=&ehlicitada=&q=&per_page=
 
 Primeiro select: só as empresas com solicitações no período, em ordem alfabética. `q` busca em razão social e CPF/CNPJ.
 
@@ -40,7 +46,7 @@ Primeiro select: só as empresas com solicitações no período, em ordem alfab�
 }
 ```
 
-## GET /relatorios/empresas/{empresa}?secretaria_id=&orgao_id=&ano=&inicio=&fim=&per_page=
+## GET /relatorios/empresas/{empresa}?ehlicitada=&secretaria_id=&orgao_id=&ano=&inicio=&fim=&per_page=
 
 | Chamada | `filtros.secretarias` | `filtros.orgaos` | `resumo` e `data` |
 |---------|-----------------------|------------------|-------------------|
@@ -67,6 +73,7 @@ Primeiro select: só as empresas com solicitações no período, em ordem alfab�
   "empresa": { "id": 3, "razaosocial": "Alfa Ltda", "cpfcnpj": "12345678000190" },
   "periodo": { "inicio": "2026-01-01", "fim": "2026-12-31" },
   "filtros": {
+    "ehlicitada": null,
     "secretaria_id": 2,
     "orgao_id": 5,
     "secretarias": [

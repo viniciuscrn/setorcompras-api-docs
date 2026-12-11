@@ -59,7 +59,7 @@ não licitada) dessa empresa. A lista guarda só o produto: preço e marca são 
 | POST | `/empresas/{id}/produtos-nao-licitados` | Cadastra (`201`) |
 | DELETE | `/empresas/{id}/produtos-nao-licitados/{produto_id}` | Tira da lista (`404` se não estiver). Compras já feitas não mudam; o produto continua no catálogo |
 
-**POST** — informe `produto_id` (do catálogo) **ou** `descricao` + `unidade`. Por descrição, o produto do catálogo com a
+**POST** — informe `produto_id` (do catálogo) **ou** `descricao` (até 5.000 caracteres) + `unidade`. Por descrição, o produto do catálogo com a
 mesma descrição e unidade (ignorando maiúsculas e espaços) é reaproveitado; se não existir, é criado.
 Produto já cadastrado na empresa → `422` em `produto_id`: "Este produto já está cadastrado para a empresa.".
 

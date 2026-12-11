@@ -19,7 +19,7 @@ O produto é só o **catálogo**: descrição e unidade. Quantidade, preço, mar
 
 | Campo | Tipo | Obrigatório | Regra |
 |-------|------|-------------|-------|
-| `descricao` | string | Sim | espaços repetidos são removidos |
+| `descricao` | string | Sim | até **5.000** caracteres (antes 255); espaços repetidos são removidos |
 | `unidade` | string | Sim | máx. 30; gravada em maiúsculas (`un` → `UN`) |
 
 **Sem duplicidade:** se já houver produto com a mesma descrição (ignorando maiúsculas e espaços extras) e unidade,
